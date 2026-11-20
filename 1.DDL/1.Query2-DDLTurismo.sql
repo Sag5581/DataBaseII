@@ -156,3 +156,112 @@ CREATE TABLE jsvt.Region (
 );
 print 'Tabla Region Creada';
 go
+
+
+--Crear tabla subregion (Departamento)
+IF OBJECT_ID('jsvt.SubRegion', 'U') is not null
+begin
+	Drop Table jsvt.SubRegion;
+	print 'La Tabla jsvt.SubRegion Eliminada';
+end
+go
+
+CREATE TABLE jsvt.SubRegion (
+	idsubregion int identity(1,1),
+	nomsubregion nvarchar(100) not null, 
+	codigo_ubigeo varchar (4) not null,
+	idregion int not null,
+	constraint PK_subregion primary key (idsubregion),
+	constraint FK_subregion_region
+	foreign key (idregion) 
+	references jsvt.region (idregion)
+);
+print 'Tabla SubRegion Creada';
+go
+
+--Crear tabla ciudad o distrito
+IF OBJECT_ID('jsvt.ciudad', 'U') is not null
+begin
+	Drop Table jsvt.ciudad;
+	print 'La Tabla jsvt.ciudad Eliminada';
+end
+go
+
+CREATE TABLE jsvt.Ciudad (
+	idciudad int identity (1,1), 
+	nomciudad varchar(80) not null,
+	codigo_ubigeo varchar(6),
+	idsubregion int not null,
+	constraint PK_ciudad primary key (idciudad),
+	constraint FK_ciudad_subregion
+	foreign key (idsubregion)
+	References jsvt.Subregion (idsubregion)
+);
+print 'Tabla Ciudad creada';
+go
+
+--Crear tabla TipoDocumento
+IF OBJECT_ID('RRHH.TipoDocumento', 'U') is not null
+begin
+	Drop Table RRHH.TipoDocumento;
+	print 'La Tabla RRHH.TipoDocumento Eliminada';
+end
+go
+
+CREATE TABLE RRHH.TipoDocumento (
+	idtipodocumento int identity(1,1),
+	nombredoc varchar (50) not null,
+	abreviatura char(10) not null, 
+	constraint PK_tipodocumento 
+	primary key (idtipodocumento),
+	constraint uq_NOMBREDOC unique (nombredoc),
+	constraint UQ_abreviatura unique (abreviatura)
+);
+print 'Tabla TipoDocumento Creado';
+go
+
+--Crear tabla Persona
+IF OBJECT_ID('RRHH.Persona', 'U') is not null
+begin
+	Drop Table RRHH.Persona;
+	print 'La Tabla RRHH.Persona Eliminada';
+end
+go
+
+CREATE TABLE RRHH.Persona (
+	idpersona int identity (1,1),
+	tipo_persona char(1) not null, --N: Natural, J: Juridica
+	constraint CHK_tipo_persona 
+	CHECK (tipo_persona in ('N', 'J')),
+	nombres varchar (100),
+	apaterno varchar (100),
+	amaterno varchar (100),
+
+	razon_social varchar (200) not null,
+	nombre_comercial varchar (200),
+
+	idtipodocumento int not null,
+	numero_documento varchar (20) not null,
+	telefono varchar (20)
+	constraint CHK_numero_telefono
+	CHECK (LEN(Ltrim(Rtrim(telefono))) between 12 and 20
+	and telefono not like '%[^0-9+()]%'), --+51987654321, (+51) 987654321, (01) 654321
+	email varchar (150),
+	idnacionalidad int not null, 
+	estado varchar (20) default 'activo', 
+	constraint CHK_estado 
+	CHECK (estado in ('activo', 'inactivo')),
+
+	constraint PK_persona primary key (idpersona),
+	constraint UQ_persona_documento
+	UNIQUE (idtipodocumento, numero_documento),
+
+	constraint FK_persona_tipodocumento
+	foreign key (idtipodocumento)
+	References RRHH.TipoDocumento (idtipodocumento),
+	constraint FK_persona_nacionalidad 
+	foreign key (idnacionalidad)
+	References jsvt.Nacionalidad (id_nacionalidad)
+);
+print 'Tabla Persona Creada';
+go
