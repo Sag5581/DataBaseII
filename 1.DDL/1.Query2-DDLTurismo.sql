@@ -106,6 +106,7 @@ CREATE TABLE jsvt.Pais  (
 	idpais int primary key identity(1,1),
 	nombrepais varchar(40) not null, 
 	codigoiso varchar(3) not null, --PER, ARG, CHL, COL
+	fecha_registro datetime default getdate(),
 	constraint UQ_nombrepais 
 	UNIQUE (nombrepais),
 	constraint UQ_codigoiso
@@ -126,6 +127,7 @@ CREATE TABLE jsvt.Nacionalidad (
 	id_nacionalidad int identity(1,1),
 	nom_nacionalidad varchar(80) not null,
 	idpais int not null,
+	fecha_registro datetime default getdate(),
 	constraint PK_nacionalidad 
 	primary key (id_nacionalidad),
 	constraint UQ_nacionalidad
@@ -149,6 +151,7 @@ CREATE TABLE jsvt.Region (
 	nomregion varchar (80) not null,
 	codigoubigeo varchar(3) not null, --CAJ, LIM, CUS
 	idpais int not null,
+	fecha_registro datetime default getdate(),
 	constraint PK_region primary key (idregion),
 	constraint UQ_nomregion UNIQUE (nomregion),
 	constraint FK_region_pais 
@@ -171,6 +174,7 @@ CREATE TABLE jsvt.SubRegion (
 	nomsubregion nvarchar(100) not null, 
 	codigo_ubigeo varchar (4) not null,
 	idregion int not null,
+	fecha_registro datetime default getdate(),
 	constraint PK_subregion primary key (idsubregion),
 	constraint FK_subregion_region
 	foreign key (idregion) 
@@ -192,6 +196,7 @@ CREATE TABLE jsvt.Ciudad (
 	nomciudad varchar(80) not null,
 	codigo_ubigeo varchar(6),
 	idsubregion int not null,
+	fecha_registro datetime default getdate(),
 	constraint PK_ciudad primary key (idciudad),
 	constraint FK_ciudad_subregion
 	foreign key (idsubregion)
@@ -212,6 +217,7 @@ CREATE TABLE RRHH.TipoDocumento (
 	idtipodocumento int identity(1,1),
 	nombredoc varchar (50) not null,
 	abreviatura char(10) not null, 
+	fecha_registro datetime default getdate(),
 	constraint PK_tipodocumento 
 	primary key (idtipodocumento),
 	constraint uq_NOMBREDOC unique (nombredoc),
@@ -236,10 +242,8 @@ CREATE TABLE RRHH.Persona (
 	nombres varchar (100),
 	apaterno varchar (100),
 	amaterno varchar (100),
-
 	razon_social varchar (200) not null,
 	nombre_comercial varchar (200),
-
 	idtipodocumento int not null,
 	numero_documento varchar (20) not null,
 	telefono varchar (20)
@@ -249,13 +253,12 @@ CREATE TABLE RRHH.Persona (
 	email varchar (150),
 	idnacionalidad int not null, 
 	estado varchar (20) default 'activo', 
+	fecha_registro datetime default getdate(),
 	constraint CHK_estado 
 	CHECK (estado in ('activo', 'inactivo')),
-
 	constraint PK_persona primary key (idpersona),
 	constraint UQ_persona_documento
 	UNIQUE (idtipodocumento, numero_documento),
-
 	constraint FK_persona_tipodocumento
 	foreign key (idtipodocumento)
 	References RRHH.TipoDocumento (idtipodocumento),
@@ -279,8 +282,126 @@ CREATE TABLE RRHH.Cargo (
 	nomcargo varchar(50) not null,
 	descripcion varchar (max),
 	salario_base decimal(10,2) not null,
+	fecha_registro datetime default getdate(),
 	constraint PK_cargo Primary key (idcargo)
 
  );
 print 'Tabla Cargo Creada';
+go
+
+--Crear tabla direccion 
+IF OBJECT_ID('jsvt.Direccion', 'U') is not null
+begin
+	Drop Table jsvt.direccion;
+	print 'La Tabla jsvt.direccion Eliminada';
+end
+go
+
+CREATE TABLE jsvt.Direccion (
+	iddireccion int identity(1,1),
+	idciudad int not null,
+	tipo_calle nvarchar(50) not null, -- Av. Jr. Psje. Prolong. AA.HH.
+	calle nvarchar(200) not null, --Atahualpa 
+	numero nvarchar(10) default 'S/N', 
+	fecha_registro datetime default getdate(),
+	referencia nvarchar(max),
+	codigo_postal nvarchar(10) not null,
+	constraint CHK_zip 
+	CHECK (len(codigo_postal) between 5 and 10), --06001
+	latitud decimal (10,8) null, 
+	longitud decimal (10,8)null,
+	altitud decimal (10,8) null,
+	constraint PK_direccion primary key (iddireccion), 
+	constraint FK_direcion_ciudad
+	foreign key (idciudad) References jsvt.ciudad(idciudad)
+);
+
+print 'tabla direccion creada';
+go
+
+--Crear tabla ventas 
+IF OBJECT_ID('Ventas.Cliente', 'U') is not null
+begin
+	Drop Table Ventas.Cliente;
+	print 'La Tabla Ventas.Cliente Eliminada';
+end
+go
+
+CREATE TABLE Ventas.Cliente (
+	idpersona int not null,
+	constraint  PK_Cliente primary key (idpersona),
+	fecha_nacimiento date not null,
+	genero varchar(20), --Masculino, Femenino, Empresa, No Especifica, Prefiero no decirlo
+	preferencias_viajes varchar (150) null,
+	contacto_emergencia varchar (150) null,
+	telefono_emergencia varchar (20) null,
+	observaciones varchar(max) null, --información adicional 
+	puntos_fidelidad int default 0 not null,
+	nivel_cliente varchar (20) default 'Basico' not null,  -- Basico, Bronze, Plata, Oro...
+	fecha_registro datetime default getdate(),
+	constraint FK_cliente_persona 
+	Foreign Key (idpersona) references RRHH.persona (idpersona),
+);
+print 'Tabla Cliente creada';
+go
+
+--Crear tabla Empleado 
+IF OBJECT_ID('RRHH.Empleado', 'U') is not null
+begin
+	Drop Table RRHH.Empleado;
+	print 'La Tabla RRHH.Empleado Eliminada';
+end
+go
+
+CREATE TABLE RRHH.Empleado (
+	idpersona int not null,
+	constraint PK_empleado primary key (idpersona),
+	cod_empleado varchar(15) null,
+	fecha_ingreso date not null,
+	fecha_cece date null,
+	tipo_contrato varchar (30) null, 
+	estado_laboral varchar (20) not null default 'Activo',
+	fecha_registro datetime default getdate(),
+	constraint CHK_estado_laboral
+	CHECK (estado_laboral in ('Activo', 'Inactivo', 'Suspendido')),
+	jornada_laboral varchar (30) null,
+	regimen_laborla varchar (30) null,
+	id_supervisor int null,
+	contacto_emergencia varchar(150)null,
+	telefono_emergencia varchar(20) null,
+	observaciones varchar(max) null, --informacion adicional
+
+	constraint FK_cliente_persona 
+	Foreign Key (idpersona) references RRHH.persona (idpersona),
+	constraint FK_empleado_supervisor 
+	Foreign Key (id_supervisor) references RRHH.persona (idpersona),
+);
+
+--Crear tabla Direccion_cliente 
+IF OBJECT_ID('Ventas.Direccion_Cliente', 'U') is not null
+begin
+	Drop Table Ventas.Direccion_Cliente;
+	print 'La Tabla Ventas.Direccion_Cliente Eliminada';
+end
+go
+
+CREATE TABLE Ventas.Direccion_Cliente (
+	idpersona int not null,
+	iddireccion int not null,
+	tipo_direccion varchar (20) not null,
+	constraint CHK_tipo_direccion
+	CHECK (tipo_direccion in ('Casa', 'Trabajo', 'Facturacion', 'Entrega')),
+	es_principal bit not null default 0,
+	estado_direccion varchar (20) not null default 'Activo',
+	fecha_registro datetime default getdate(),
+	constraint CHK_Estado_Direccion_Cliente
+	CHECK (estado_direccion in ('Activo', 'Inactivo', 'Suspendido')),
+	constraint PK_direccion_cliente 
+	primary key (idpersona, iddireccion),
+	constraint FK_direccion_cliente_persona 
+	foreign key (idpersona) References jsvt.Direccion (iddireccion),
+	constraint FK_direccion_cliente
+	foreign key (iddireccion) References jsvt.Direccion (iddireccion)
+);
+print 'Tabla Direccion CLiente Creada';
 go
