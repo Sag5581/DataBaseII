@@ -99,6 +99,30 @@ begin
 end;
 go
 
+--Crear esquema 
+if SCHEMA_ID(N'Lugar') is null
+begin
+	EXEC (N'Create Schema Lugar Authorization dbo;');
+	print 'Esquema Lugar Creado';
+end
+else 
+begin
+	print 'Esquema Lugar existe';
+end;
+go
+
+--Crear esquema 
+if SCHEMA_ID(N'Transporte') is null
+begin
+	EXEC (N'Create Schema Transporte Authorization dbo;');
+	print 'Esquema Transporte Creado';
+end
+else 
+begin
+	print 'Esquema Transporte existe';
+end;
+go
+
 /*
 Creacion de Tablas
 -- Validar Existencia 
@@ -368,6 +392,9 @@ go
 CREATE TABLE RRHH.Empleado (
 	idpersona int not null,
 	constraint PK_empleado primary key (idpersona),
+	idcargo int not null,
+	constraint FK_cargo_empleado
+	foreign key (idcargo) references RRHH.Cargo (idcargo),
 	cod_empleado varchar(15) null,
 	fecha_ingreso date not null,
 	fecha_cece date null,
@@ -483,12 +510,16 @@ CREATE TABLE Compras.Proveedor (
 	requiere_contrato bit not null default 0,
 	estado_proveedor varchar (20) not null default 'Activo',
 	observaciones nvarchar(max) null,
+	idcat_proveedor int not null,
 	fecha_registro datetime default getdate(),
 	constraint PK_proveedor primary key (idpersona),
 	constraint CHK_estado_proveedor
 	CHECK (estado_proveedor in ('Activo', 'Inactivo', 'Suspendido')),
 	constraint FK_proveedor_persona
 	foreign key (idpersona) references RRHH.Persona (idpersona),
+	constraint FK_cate_proveedor
+	foreign key (idcat_proveedor) references Compras.Categoria_Proveedor (idcat_proveedor)
+
 );
 print 'Tabla Proveedor Creada';
 go
@@ -637,3 +668,70 @@ CREATE TABLE Hospedaje.Tipo_Habitacion (
 );
 print 'Tabla Tipo_Habitacion creada';
 go
+
+--Crear tabla Habitacion
+IF OBJECT_ID('Hospedaje.Habitacion', 'U') is not null
+begin
+	Drop Table Hospedaje.Habitacion;
+	print 'La Tabla Hospedaje.Habitacion Eliminada';
+end
+go
+
+CREATE TABLE Hospedaje.Habitacion (
+	idhabitacion int identity (1,1),
+	idpersona int not null,
+	idalojamiento int not null, 
+	numero_habitacion varchar(10) not null,
+	idtipohabitacion int not null, 
+	precio_noche decimal (10,2) not null,
+	estado varchar (20) default 'disponible',
+	constraint CHK_estado_habitacion 
+	CHECK (estado in ('disponible', 'ocupado', 'mantenimiento', 'fuera servicio')),
+	descripcion varchar(max),
+	fecha_registro datetime default getdate(),
+	constraint PK_habitacion primary key (idhabitacion),
+	constraint UQ_habitacion 
+	UNIQUE (idpersona, numero_habitacion, idalojamiento),
+	constraint FK_id_persona_habitacion 
+	foreign key (idpersona) references RRHH.persona (idpersona),
+	constraint FK_id_alojamiento_habitacion 
+	foreign key (idalojamiento) references Hospedaje.Alojamiento (idalojamiento),
+	constraint FK_id_tipo_habitacion 
+	foreign key (idtipohabitacion) references Hospedaje.Tipo_Habitacion (idtipohabitacion)
+);
+print 'Tabla Habitacion creada';
+go
+
+--Crear tabla Habitacion
+IF OBJECT_ID('Lugar.Habitacion', 'U') is not null
+begin
+	Drop Table Lugar.Habitacion;
+	print 'La Tabla Lugar.Habitacion Eliminada';
+end
+go
+
+CREATE TABLE Lugar.Habitacion (
+	idhabitacion int identity (1,1),
+	idpersona int not null,
+	idalojamiento int not null, 
+	numero_habitacion varchar(10) not null,
+	idtipohabitacion int not null, 
+	precio_noche decimal (10,2) not null,
+	estado varchar (20) default 'disponible',
+	constraint CHK_estado_habitacion 
+	CHECK (estado in ('disponible', 'ocupado', 'mantenimiento', 'fuera servicio')),
+	descripcion varchar(max),
+	fecha_registro datetime default getdate(),
+	constraint PK_habitacion primary key (idhabitacion),
+	constraint UQ_habitacion 
+	UNIQUE (idpersona, numero_habitacion, idalojamiento),
+	constraint FK_id_persona_habitacion 
+	foreign key (idpersona) references RRHH.persona (idpersona),
+	constraint FK_id_alojamiento_habitacion 
+	foreign key (idalojamiento) references Lugar.Alojamiento (idalojamiento),
+	constraint FK_id_tipo_habitacion 
+	foreign key (idtipohabitacion) references Lugar.Tipo_Habitacion (idtipohabitacion)
+);
+print 'Tabla Habitacion creada';
+go
+
