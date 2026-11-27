@@ -702,36 +702,29 @@ CREATE TABLE Hospedaje.Habitacion (
 print 'Tabla Habitacion creada';
 go
 
---Crear tabla Habitacion
-IF OBJECT_ID('Lugar.Habitacion', 'U') is not null
+--Crear tabla Lugar_turistico
+IF OBJECT_ID('Lugar.Lugar_turistico', 'U') is not null
 begin
-	Drop Table Lugar.Habitacion;
-	print 'La Tabla Lugar.Habitacion Eliminada';
+	Drop Table Lugar.Lugar_turistico;
+	print 'La Tabla Lugar.Lugar_turistico Eliminada';
 end
 go
 
-CREATE TABLE Lugar.Habitacion (
-	idhabitacion int identity (1,1),
-	idpersona int not null,
-	idalojamiento int not null, 
-	numero_habitacion varchar(10) not null,
-	idtipohabitacion int not null, 
-	precio_noche decimal (10,2) not null,
-	estado varchar (20) default 'disponible',
-	constraint CHK_estado_habitacion 
-	CHECK (estado in ('disponible', 'ocupado', 'mantenimiento', 'fuera servicio')),
-	descripcion varchar(max),
-	fecha_registro datetime default getdate(),
-	constraint PK_habitacion primary key (idhabitacion),
-	constraint UQ_habitacion 
-	UNIQUE (idpersona, numero_habitacion, idalojamiento),
-	constraint FK_id_persona_habitacion 
-	foreign key (idpersona) references RRHH.persona (idpersona),
-	constraint FK_id_alojamiento_habitacion 
-	foreign key (idalojamiento) references Lugar.Alojamiento (idalojamiento),
-	constraint FK_id_tipo_habitacion 
-	foreign key (idtipohabitacion) references Lugar.Tipo_Habitacion (idtipohabitacion)
+CREATE TABLE Lugar.Lugar_turistico (
+	idlugarturistico int identity(1,1),
+	nombre varchar (200) not null,
+	descripcion varchar (max) null, 
+	precio_entrada decimal (10,2) default 0.00,
+	horario_apertura time not null,
+	horario_cierre time not null,
+	calificacion decimal (3,2) default 0.00,
+	estado varchar (20) default 'activo',
+	constraint PK_lugar_turistico primary key (idlugarturistico),
+	constraint CHK_estado_lugar
+	CHECK (estado in ('activo', 'inactivo', 'temporalmente cerrado'))
 );
-print 'Tabla Habitacion creada';
+print 'Tabla Lugar_turistico creada';
 go
+
+
 
