@@ -26,4 +26,41 @@
 		GETDATE() as Fecha_registro
 	from TURISMO_JLLB.JLLB.Nacionalidad
 
-	
+	--Cargar Datos Tabla Region
+	Select * from jsvt.Region
+
+	select * from TURISMO_JLLB.JLLB.Region
+
+	INSERT INTO JSVT.Region
+	Select 
+		nomregion,
+		codigoubigeo,
+		idpais,
+		Fecha_registro
+	from TURISMO_JLLB.JLLB.region
+
+	--Cargar Datos Tabla Subregion (Provincias)
+	Select * from jsvt.Subregion
+
+	select * from TURISMO_JLLB.JLLB.subregion
+
+	INSERT INTO JSVT.Subregion
+	Select 
+		nomsubregion,
+		codigo_ubigeo,
+		idregion,
+		GETDATE() as Fecha_registro
+	from TURISMO_JLLB.JLLB.subregion
+
+	--Cargar Datos Tabla Ciudad (Distritos)
+	Select * from jsvt.ciudad
+
+	select * from TURISMO_JLLB.JLLB.ciudad
+
+	INSERT INTO JSVT.ciudad
+	Select 
+		nomciudad,
+		codigo_ubigeo,
+		idsubregion,
+		GETDATE() as Fecha_registro
+	from TURISMO_JLLB.JLLB.ciudad
