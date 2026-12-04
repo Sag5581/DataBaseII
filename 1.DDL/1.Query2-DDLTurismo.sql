@@ -786,6 +786,9 @@ CREATE TABLE Transporte.Vehiculo (
 	constraint FK_vehiculo_proveedor 
 	foreign key (idproveedor) references Compras.Proveedor (idpersona),
 	placa varchar(10) not null,
+	idtipotransporte int not null,
+	constraint FK_transporte_tipo
+	Foreign key (idtipotransporte) References Transporte.Tipo_Transporte (idtipotransporte),
 	constraint UQ_placa UNIQUE (placa),
 	marca varchar(50),
 	modelo varchar(50),
@@ -802,23 +805,6 @@ CREATE TABLE Transporte.Vehiculo (
 	CHECK (estado_vehiculo in ('disponible', 'en servicio', 'en mantenimiento', 'fuera de servicio'))
 );
 print 'Tabla Vehiculo creada';
-go
-
---Crear tabla pago
-IF OBJECT_ID('Lugar.Paquete_Lugar', 'U') is not null
-begin
-	Drop Table Lugar.Paquete_Lugar;
-	print 'La Tabla Lugar.Paquete_Lugar Eliminada';
-end
-go
-
-CREATE TABLE Lugar.Paquete_Lugar (
-	idpaquete int not null,
-	idlugarturistico int not null,
-	constraint PK_paquete_lugar Primary key (idpaquete, 
-
-);
-print 'Tabla Paquete_Lugar creada'
 go
 
 --Crear tabla Tipo_Paquete
@@ -1091,3 +1077,4 @@ CREATE TABLE Transporte.Reserva_Transporte (
 );
 print 'Tabla Reserva_Transporte Creada';
 go
+
