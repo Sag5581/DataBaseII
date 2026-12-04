@@ -16,7 +16,6 @@
 
 	--Cargar Datos Tabla Nacionalidad
 	Select * from jsvt.Nacionalidad
-
 	select * from TURISMO_JLLB.JLLB.Nacionalidad
 
 	INSERT INTO JSVT.Nacionalidad
@@ -28,7 +27,6 @@
 
 	--Cargar Datos Tabla Region
 	Select * from jsvt.Region
-
 	select * from TURISMO_JLLB.JLLB.Region
 
 	INSERT INTO JSVT.Region
@@ -41,7 +39,6 @@
 
 	--Cargar Datos Tabla Subregion (Provincias)
 	Select * from jsvt.Subregion
-
 	select * from TURISMO_JLLB.JLLB.subregion
 
 	INSERT INTO JSVT.Subregion
@@ -54,7 +51,6 @@
 
 	--Cargar Datos Tabla Ciudad (Distritos)
 	Select * from jsvt.ciudad
-
 	select * from TURISMO_JLLB.JLLB.ciudad
 
 	INSERT INTO JSVT.ciudad
@@ -64,3 +60,36 @@
 		idsubregion,
 		GETDATE() as Fecha_registro
 	from TURISMO_JLLB.JLLB.ciudad
+
+	--Cargar Datos Tabla Direccion
+	DELETE jsvt.Direccion
+	dbcc CHECKIDENT ('JSVT.Direccion', reseed, 0)
+	ALTER TABLE jsvt.direccion
+	ALTER COLUMN altitud DECIMAL(10,2) NULL;
+
+	ALTER TABLE jsvt.direccion
+	ALTER COLUMN longitud DECIMAL(11,8) NULL;
+
+	Select * from jsvt.Direccion
+	select * from TURISMO_JLLB.JLLB.direccion
+
+	INSERT INTO jsvt.direccion
+	SELECT
+    id_ciudad,
+    -- Extraer tipo de vía
+    LEFT(calle, CHARINDEX(' ', calle) - 1) AS tipo_calle,
+    -- Extraer nombre de la calle
+    LTRIM(
+        SUBSTRING(
+		calle,
+		CHARINDEX(' ', calle) + 1,
+        LEN(calle)
+    )) AS calle,
+    numero,
+	    GETDATE() as fecha_registro,
+    referencia,
+    codigo_postal,
+    latitud,
+    longitud,
+    altitud
+FROM TURISMOPERU_JLLB.jllb.DIRECCION
