@@ -260,3 +260,55 @@ Select
 	GETDATE() as fecha_registro,
 	descripcion
 from TURISMO_JLLB.lugar.Paquete
+
+--Tabla Paquete Lugar
+Select * from lugar.Paquete_Lugar
+Select * from TURISMO_JLLB.lugar.Paquete_Lugar
+
+INSERT INTO lugar.Paquete_Lugar
+Select
+	idpaquete,
+	idlugarturistico,
+	orden_visita,
+	tiempo_visita_horas,
+	getdate() as fecha_registro
+from TURISMO_JLLB.lugar.Paquete_Lugar
+
+--Tabla Direccion Lugar
+Select * from lugar.Direccion_LugarTuristico
+Select * from TURISMO_JLLB.lugar.Direccion_LugarTuristico
+
+INSERT INTO lugar.Direccion_LugarTuristico
+Select
+	idlugarturistico,
+	iddireccion,
+	tipo_direccion,
+	Referencia as referencia,
+	es_principal,
+	GETDATE () as fecha_registro
+from TURISMO_JLLB.lugar.Direccion_LugarTuristico
+
+
+--Tabla RRHH Persona
+Select * from RRHH.Persona
+Select * from TURISMO_JLLB.RRHH.Persona
+
+delete rrhh.Persona
+dbcc checkident ("rrhh.Persona", reseed, 0)
+
+INSERT INTO rrhh.Persona
+Select
+	tipo_persona,
+	nombres,
+	apaterno,
+	amaterno,
+	razon_social,
+	nombre_comercial,
+	idtipodocumento,
+	numero_documento,
+	'(+51)'+telefono as astelefono,
+	email,
+	idnacionalidad,
+	estado,
+	GETDATE () as fecha_registro
+from TURISMO_JLLB.RRHH.Persona
