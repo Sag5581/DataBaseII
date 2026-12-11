@@ -550,7 +550,7 @@ CREATE TABLE Compras.Direccion_Proveedor (
 	iddireccion int not null,
 	tipo_direccion varchar (20) not null,
 	constraint CHK_tipo_direccion_proveedor
-	CHECK (tipo_direccion in ('Fiscal', 'Envio', 'Fisica', 'Correspondencia', 'Pago', 'Sucursal', 'Almacen', 'Operativa')),
+	CHECK (tipo_direccion in ('Fiscal', 'Envio', 'Fisica', 'Correspondencia', 'Pago', 'Sucursal', 'Almacen', 'Operativa', 'Atencion')),
 	es_principal bit not null default 0,
 	estado_direccion varchar (20) not null default 'Activo',
 	fecha_registro datetime default getdate(),

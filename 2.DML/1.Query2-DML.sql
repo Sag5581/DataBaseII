@@ -306,9 +306,56 @@ Select
 	nombre_comercial,
 	idtipodocumento,
 	numero_documento,
-	'(+51)'+telefono as astelefono,
+	telefono,
 	email,
 	idnacionalidad,
 	estado,
 	GETDATE () as fecha_registro
 from TURISMO_JLLB.RRHH.Persona
+
+--Tabla Proveedor
+SELECT * FROM Compras.Proveedor
+SELECT * FROM Turismo_JLLB.Compras.Proveedor
+
+insert into compras.Proveedor
+select
+	idpersona,
+	cod_proveedor,
+	fecha_inicio_relacion,
+	fecha_fin_relacion,
+	sitio_web,
+	requiere_contrato,
+	estado_proveedor,
+	observaciones,
+	idcat_proveedor,
+	getdate() as fecha_registro
+from Turismo_JLLB.Compras.Proveedor
+
+--Tabla Direccion Proveedor 
+SELECT * FROM Compras.Direccion_Proveedor
+Select  * from Turismo_JLLB.Compras.Direccion_Proveedor
+
+insert into compras.Direccion_Proveedor
+select *
+from turismo_jllb.Compras.Direccion_Proveedor
+
+--Tabla Hospedaje Alojamiento
+Select * from  Hospedaje.Alojamiento
+Select * from Turismo_JLLB.Hospedaje.Alojamiento
+
+Insert into Hospedaje.Alojamiento
+Select 
+	idtipoalojamiento,
+	nombre,
+	telefono,
+	correo,
+	Categoria_Estrellas as categoria_estrellas,
+	GETDATE() as fecha_registro
+from TURISMO_JLLB.Hospedaje.Alojamiento
+
+--Tabla Direccion alojamiento
+insert into Hospedaje.Direccion_Alojamiento
+select *
+from TURISMO_JLLB.Hospedaje.Direccion_Alojamiento
+
+
