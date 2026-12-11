@@ -358,4 +358,43 @@ insert into Hospedaje.Direccion_Alojamiento
 select *
 from TURISMO_JLLB.Hospedaje.Direccion_Alojamiento
 
+--Tabla Habitacion
+SELECT * from Hospedaje.Habitacion
+Select * from Turismo_JLLB.Hospedaje.Habitacion
+
+INSERT INTO Hospedaje.Habitacion
+select
+	idpersona,
+	idalojamiento, 
+	numero_habitacion,
+	idtipohabitacion,
+	precio_noche,
+	estado,
+	descripcion,
+	getdate() as fecha_Registro
+from Turismo_JLLB.Hospedaje.Habitacion
+
+--Tabla Proveedor Alojamiento
+SELECT * from Transporte.Vehiculo
+SELECT * from Turismo_JLLB.Transporte.Vehiculo
+
+
+INSERT INTO Transporte.Vehiculo
+select
+	idproveedor,
+	placa,
+	idtipotransporte,
+	marca,
+	modelo,
+	capacidad_pasajeros,
+	anio_fabricacion,
+	precio_km,
+	precio_hora,
+	precio_dia,
+	estado_vehiculo,
+	GETDATE() as fecha_registro
+from Turismo_JLLB.Transporte.Vehiculo
+
+
+
 
