@@ -213,6 +213,7 @@ Select
 	GETDATE() as fecha_registro
 from TURISMO_JLLB.Ventas.Estado_Reserva
 
+
 --Tabla Lugar Turistico
 Select * from lugar.Lugar_turistico
 Select * from TURISMO_JLLB.lugar.Lugar_turistico
@@ -362,6 +363,9 @@ from TURISMO_JLLB.Hospedaje.Direccion_Alojamiento
 SELECT * from Hospedaje.Habitacion
 Select * from Turismo_JLLB.Hospedaje.Habitacion
 
+delete Hospedaje.Habitacion
+dbcc checkident ("Hospedaje.Habitacion", reseed, 0)
+
 INSERT INTO Hospedaje.Habitacion
 select
 	idpersona,
@@ -395,6 +399,136 @@ select
 	GETDATE() as fecha_registro
 from Turismo_JLLB.Transporte.Vehiculo
 
+--Tabla Paquete_Hospedaje
+SELECT * from Lugar.Paquete_Hospedaje
+Select * from Turismo_JLLB.Lugar.Paquete_Hospedaje
+
+INSERT INTO Lugar.Paquete_Hospedaje
+select
+	*
+from Turismo_JLLB.Lugar.Paquete_Hospedaje
+
+--Tabla Empleado
+Select * from RRHH.Empleado
+Select * from Turismo_JLLB.RRHH.Empleado
+
+insert into RRHH.Empleado
+select 
+	idpersona,
+	idcargo,
+	cod_empleado,
+	fecha_ingreso,
+	fecha_cese,
+	tipo_contrato,
+	estado_laboral,
+	fecha_registro,
+	jornada_laboral,
+	regimen_laboral as regimen_laborla,
+	id_supervisor,
+	contacto_emergencia,
+	telefono_emergencia,
+	observaciones
+from Turismo_JLLB.RRHH.Empleado
 
 
 
+
+
+--Tabla Direccion_Empleado
+SELECT * from rrhh.Direccion_Empleado
+Select * from Turismo_JLLB.RRHH.Direccion_Empleado
+
+INSERT INTO rrhh.Direccion_Empleado
+select
+	idpersona,
+	iddireccion,
+	tipo_direccion,
+	es_principal,
+	estado_direccion,
+	GETDATE() as fecha_registro
+from Turismo_JLLB.RRHH.Direccion_Empleado
+
+--Tabla cliente
+SELECT * from ventas.Cliente
+Select * from Turismo_JLLB.Ventas.Cliente
+
+INSERT INTO ventas.Cliente
+select
+*
+from TURISMO_JLLB.Ventas.Cliente
+
+--Tabla Direccion_Cliente
+SELECT * from ventas.Direccion_Cliente
+Select * from Turismo_JLLB.Ventas.Direccion_Cliente
+
+INSERT INTO ventas.Direccion_Cliente
+select
+*
+from Turismo_JLLB.Ventas.Direccion_Cliente
+
+--Tabla Reserva 
+
+SELECT * from ventas.Reserva
+Select * from Turismo_JLLB.Ventas.Reserva
+SELECT idhabitacion FROM Hospedaje.Habitacion;
+
+delete ventas.Reserva
+dbcc checkident ("ventas.Reserva", reseed, 0)
+
+INSERT INTO ventas.Reserva
+select
+	codigo_reserva,
+	idcliente,
+	idpaquete,
+	idempleado,
+	idalojamiento,
+	idhabitacion,
+	fecha_reserva,
+	fecha_inicio,
+	fecha_termini as fecha_termino,
+	numero_persona,
+	precio_total,
+	idestadoreserva,
+	observaciones,
+	GETDATE() as fecha_registro
+from Turismo_JLLB.Ventas.Reserva
+
+--Tabla Pago
+SELECT * from ventas.Pago
+SELECT * from Turismo_JLLB.Ventas.Pago
+
+INSERT INTO ventas.Pago
+select
+	idreserva,
+	idmediopago,
+	monto,
+	fecha_pago,
+	num_operacion,
+	comprobante,
+	estado_pago,
+	GETDATE() as fecha_registro
+from Turismo_JLLB.Ventas.Pago
+
+
+--Tabla Reserva_Transporte
+SELECT * from Transporte.Reserva_Transporte
+Select * from Turismo_JLLB.Transporte.Reserva_Transporte
+
+INSERT INTO Transporte.Reserva_Transporte
+select
+*
+from Turismo_JLLB.Transporte.Reserva_Transporte
+
+--Tabla Reserva Habitacion
+SELECT * from Hospedaje.Reserva_Habitacion
+Select * from Turismo_JLLB.Hospedaje.Reserva_Habitacion
+
+INSERT INTO Hospedaje.Reserva_Habitacion
+select
+	idreserva,
+	idhabitacion,
+	fecha_checkin,
+	fecha_checkout,
+	precio_noche,
+	getdate() as fecha_registro
+from Turismo_JLLB.Hospedaje.Reserva_Habitacion
